@@ -3,11 +3,25 @@
 This repository contains an unofficial 1.20.1 Forge adaptation of
 [The Simulated Project](https://github.com/Creators-of-Aeronautics/Simulated-Project).
 
-This port has only been partially tested in [DeceasedCraft](https://www.curseforge.com/minecraft/modpacks/deceasedcraft), The game may crash at any time or corrupt saved worlds, so use it with caution and back up your worlds.
+This port not affiliated with or endorsed by the upstream team.
+
+This port has only been partially tested in [DeceasedCraft](https://www.curseforge.com/minecraft/modpacks/deceasedcraft) under Forge 47.4.10; other modpacks are untested. The game may crash at any time or corrupt saved worlds, so use it with caution and back up your worlds.
+
+Requirements: 
+
+- Minecraft 1.20.1
+- Forge 47.4.0
+- Create 6.0.8
+- Flywheel 1.0.5
+- Veil 1.0.0.296
+- [Sable-DC](https://github.com/SHZSZHS/sable-DC) 2.0.6
+- Java 17
 
 ## Upstream README
 
 ![banner](./images/banner.png)
+
+The download links below are for the upstream 1.21.1 release, not this port.
 
 <div>
     <h1 align="center" style="display: block; margin-bottom: 10px;">The Simulated Project
