@@ -1,3 +1,12 @@
+## The Simulated Project for 1.20.1 Forge
+
+This repository contains an unofficial 1.20.1 Forge adaptation of
+[The Simulated Project](https://github.com/Creators-of-Aeronautics/Simulated-Project).
+
+This port has only been partially tested in [DeceasedCraft](https://www.curseforge.com/minecraft/modpacks/deceasedcraft), The game may crash at any time or corrupt saved worlds, so use it with caution and back up your worlds.
+
+## Upstream README
+
 ![banner](./images/banner.png)
 
 <div>
