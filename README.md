@@ -17,11 +17,11 @@ Requirements:
 - [Sable-DC](https://github.com/SHZSZHS/sable-DC) 2.0.6
 - Java 17
 
+The download links below are for the upstream 1.21.1 release, not this port.
+
 ## Upstream README
 
 ![banner](./images/banner.png)
-
-The download links below are for the upstream 1.21.1 release, not this port.
 
 <div>
     <h1 align="center" style="display: block; margin-bottom: 10px;">The Simulated Project
