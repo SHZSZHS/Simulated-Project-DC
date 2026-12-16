@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>dev.simulated.deps</groupId>
+  <artifactId>veil</artifactId>
+  <version>1.20.1-1.0.0.296-slim-no-posestack</version>
+  <packaging>jar</packaging>
+  <name>veil-slim-no-posestack</name>
+  <description>Veil 1.0.0.296 slim with the dev-incompatible PoseStackMixin entry removed</description>
+</project>

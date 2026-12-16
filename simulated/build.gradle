@@ -1,0 +1,165 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev.legacyforge'
+}
+group = rootProject.group
+version = rootProject.version
+base { archivesName = 'create-simulated-forge-1.20.1' }
+
+// Registrate datagen writes blockstates, item models, loot tables, tags, recipes and lang into
+// src/generated/resources; without it the jar ships no models and everything renders as missing.
+sourceSets.main.resources.srcDir 'src/generated/resources'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+    withSourcesJar()
+}
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    // Wires up the Mixin annotation processor: generates simulated.refmap.json for the
+    // production (SRG) jar and adds the mixin configs to the dev run arguments.
+    mixin {
+        add sourceSets.main, 'simulated.refmap.json'
+        config 'simulated.mixins.json'
+        config 'simulated-forge.mixins.json'
+    }
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+        }
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+        }
+        data {
+            data()
+            gameDirectory = project.file('run/data')
+            programArguments.addAll '--mod', 'simulated', '--all', '--output', file('src/generated/resources').absolutePath, '--existing', file('src/main/resources').absolutePath, '--existing-mod', 'create', '--existing-mod', 'sable'
+        }
+    }
+    mods {
+        simulated { sourceSet sourceSets.main }
+    }
+}
+
+def libsDir = rootProject.file('libs')
+def localJar = { String name ->
+    File f = new File(libsDir, name)
+    if (!f.exists()) {
+        throw new GradleException("Missing local dependency: ${f}. Put the required JAR in the root libs/ directory.")
+    }
+    f
+}
+
+// Production (SRG-named) mod jars must be resolved as real modules, not flatDir files, so that
+// ModDevGradle's RemappingTransform rewrites their Minecraft references to named mappings.
+// libs/maven is a tiny maven layout published from the jars in libs/.
+
+sourceSets.main.java.exclude(
+        'dev/simulated_team/simulated/compat/jei/**',
+        'dev/simulated_team/simulated/forge/compat/jei/**',
+        'dev/simulated_team/simulated/compat/explorerscompass/**',
+        'dev/simulated_team/simulated/compat/naturescompass/**',
+        'dev/simulated_team/simulated/compat/computercraft/peripherals/**',
+        'dev/simulated_team/simulated/compat/computercraft/ComputerCraftPeripherals.java',
+        'dev/simulated_team/simulated/compat/computercraft/wired/DockingConnectorWiredElementImpl.java'
+)
+
+def mixinExtrasJar = localJar("MixinExtras-0.5.3.jar")
+
+dependencies {
+    // Create ecosystem jars are local (libs/maven) so no Create Maven access is required.
+    modImplementation("dev.simulated.deps:create:${minecraft_version}-${create_version}-slim") { transitive = false }
+    modImplementation("dev.simulated.deps:ponder:${minecraft_version}-${ponder_version}") { transitive = false }
+    modImplementation("dev.simulated.deps:registrate:${registrate_version}") { transitive = false }
+    modImplementation("dev.simulated.deps:sable:${minecraft_version}-${sable_version}") { transitive = false }
+
+    modCompileOnly("dev.simulated.deps:flywheel:${minecraft_version}-${flywheel_version}") { transitive = false }
+    modRuntimeOnly("dev.simulated.deps:flywheel:${minecraft_version}-${flywheel_version}") { transitive = false }
+
+    // Veil 1.0.0.296 cannot apply its client.pipeline.PoseStackMixin in a named development
+    // environment: the mixin uses shadow$<srg> fields but the published veil.refmap.json has no
+    // entries for them. libs/maven hosts a repackaged slim jar with that one mixin config entry
+    // removed so the dev client boots; production builds should use the official jar.
+    modImplementation("dev.simulated.deps:veil:${minecraft_version}-${veil_version}-slim-no-posestack") { transitive = false }
+
+    // Sable embeds MixinExtras at runtime; expose the nested API to javac.
+    compileOnly(files(mixinExtrasJar))
+
+    // Mixin annotation processor: generates simulated.refmap.json for the production (SRG) jar.
+    // Without it every @Shadow/@Inject target that references a Minecraft member fails at runtime,
+    // because production classes are SRG-named while our annotations are named.
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    // MixinExtras ships its own AP: it registers @WrapMethod/@WrapOperation targets for remapping.
+    annotationProcessor(files(mixinExtrasJar))
+}
+processResources {
+    def props = [version: version]
+    inputs.properties(props)
+    filesMatching('META-INF/mods.toml') { expand props }
+}
+// Forge 1.20.1 discovers mixin configs through the MixinConfigs manifest attribute
+// (mods.toml "[[mixins]]" only exists in NeoForge 1.20.2+).
+jar {
+    // NOTE: the Mixin annotation processor output (simulated.refmap.json) is already part of the
+    // processed resources, so no explicit `from(...)` is needed here.
+    manifest {
+        attributes([
+                'MixinConfigs': 'simulated.mixins.json,simulated-forge.mixins.json',
+                'Specification-Title': 'simulated',
+                'Specification-Vendor': 'Simulated Team',
+                'Specification-Version': '1',
+                'Implementation-Title': project.name,
+                'Implementation-Version': project.version,
+                'Implementation-Vendor': 'Simulated Team'
+        ])
+    }
+}
+// The Mixin AP needs obfuscation mappings for the modded classes our mixins inject into; modded
+// member names are never obfuscated, so identity mappings are correct. They are generated by
+// tools/gen-mixin-mappings.ps1 and appended to the AP's mapping file right before compilation.
+tasks.withType(JavaCompile).configureEach {
+    doFirst {
+        def apMappings = project.file('build/moddev/artifacts/namedToIntermediate.tsrg')
+        def extra = project.file('tools/mixin-extra-mappings.tsrg')
+        if (apMappings.exists() && extra.exists()) {
+            def marker = '// simulated:mod-mixin-mappings'
+            def text = apMappings.getText('UTF-8')
+            if (!text.contains(marker)) {
+                apMappings.append("\n" + marker + "\n" + extra.getText('UTF-8'), 'UTF-8')
+            }
+        }
+    }
+    options.encoding = 'UTF-8'
+    options.release = 17
+    // English, unbounded compiler diagnostics: the machine default locale is zh_CN and the
+    // console cannot render it, and 1.20.1 migration errors exceed javac's default 100.
+    options.fork = true
+    options.forkOptions.jvmArgs = ['-Duser.language=en', '-Duser.country=US', '-Dfile.encoding=UTF-8']
+    options.compilerArgs += ['-Xmaxerrs', '2000']
+    // Mixins that target Create/Sable/Flywheel classes have member names that are never obfuscated,
+    // so the Mixin AP cannot resolve a mapping for them; that is expected and must not fail the build.
+    options.compilerArgs += ['-AdisableTargetValidator=true']
+    // Targets in Create/Sable/Flywheel classes have no obfuscation mapping; the AP reports that as an
+    // error even though Mixin needs no mapping for them. Quiet it - the refmap still gets every
+    // Minecraft member reference, which is what production remapping needs.
+    options.compilerArgs += ['-Aquiet']
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

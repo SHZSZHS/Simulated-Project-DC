@@ -1,0 +1,30 @@
+{
+  "parent": "aeronautics:root",
+  "criteria": {
+    "0": {
+      "trigger": "aeronautics:head_in_the_clouds_builtin"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FFDBA213",
+      "translate": "advancement.aeronautics.head_in_the_clouds.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "aeronautics:adjustable_burner"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.aeronautics.head_in_the_clouds"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

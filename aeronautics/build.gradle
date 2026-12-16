@@ -1,0 +1,118 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+group = 'dev.eriksonn.aeronautics'
+version = rootProject.version
+base { archivesName = 'create-aeronautics-forge-1.20.1' }
+
+// Registrate datagen output (blockstates, item models, loot, tags, lang).
+sourceSets.main.resources.srcDir 'src/generated/resources'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+    withSourcesJar()
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    accessTransformers.from "src/main/resources/META-INF/accesstransformer.cfg"
+    mixin {
+        add sourceSets.main, 'aeronautics.refmap.json'
+        config 'aeronautics.mixins.json'
+        config 'aeronautics-forge.mixins.json'
+    }
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+        }
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+        }
+        data {
+            data()
+            gameDirectory = project.file('run/data')
+            programArguments.addAll '--mod', 'aeronautics', '--all',
+                    '--output', file('src/generated/resources').absolutePath,
+                    '--existing', file('src/main/resources').absolutePath,
+                    '--existing-mod', 'create',
+                    '--existing-mod', 'sable',
+                    '--existing-mod', 'simulated'
+        }
+    }
+    mods {
+        aeronautics { sourceSet sourceSets.main }
+    }
+}
+
+sourceSets.main.java.exclude(
+        'dev/eriksonn/aeronautics/neoforge/compat/jei/**',
+        'dev/eriksonn/aeronautics/mixin/render/sodium/**',
+        'dev/eriksonn/aeronautics/mixin/render/iris/**'
+)
+def libsDir = rootProject.file('libs')
+def localJar = { String name ->
+    File f = new File(libsDir, name)
+    if (!f.exists()) {
+        throw new GradleException("Missing local dependency: ${f}. Put the required JAR in the root libs/ directory.")
+    }
+    f
+}
+
+def mixinExtrasJar = localJar("MixinExtras-0.5.3.jar")
+
+dependencies {
+    // The ported simulated mod (same toolchain, SRG-named jar) is a required dependency.
+    modImplementation project(':simulated')
+
+    modImplementation("dev.simulated.deps:create:${minecraft_version}-${create_version}-slim") { transitive = false }
+    modImplementation("dev.simulated.deps:ponder:${minecraft_version}-${ponder_version}") { transitive = false }
+    modImplementation("dev.simulated.deps:registrate:${registrate_version}") { transitive = false }
+    modImplementation("dev.simulated.deps:sable:${minecraft_version}-${sable_version}") { transitive = false }
+
+    modCompileOnly("dev.simulated.deps:flywheel:${minecraft_version}-${flywheel_version}") { transitive = false }
+    modRuntimeOnly("dev.simulated.deps:flywheel:${minecraft_version}-${flywheel_version}") { transitive = false }
+
+    modImplementation("dev.simulated.deps:veil:${minecraft_version}-${veil_version}-slim-no-posestack") { transitive = false }
+
+    compileOnly(files(mixinExtrasJar))
+
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    annotationProcessor(files(mixinExtrasJar))
+}
+
+processResources {
+    def props = [version: version]
+    inputs.properties(props)
+    filesMatching('META-INF/mods.toml') { expand props }
+}
+
+jar {
+    manifest {
+        attributes([
+                'MixinConfigs'          : 'aeronautics.mixins.json,aeronautics-forge.mixins.json',
+                'Specification-Title'   : 'aeronautics',
+                'Specification-Vendor'  : 'Simulated Team',
+                'Specification-Version' : '1',
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.version,
+                'Implementation-Vendor' : 'Simulated Team'
+        ])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+    options.fork = true
+    options.forkOptions.jvmArgs = ['-Duser.language=en', '-Duser.country=US', '-Dfile.encoding=UTF-8']
+    options.compilerArgs += ['-Xmaxerrs', '2000']
+    options.compilerArgs += ['-AdisableTargetValidator=true']
+    options.compilerArgs += ['-Aquiet']
+}
+
+
+

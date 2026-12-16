@@ -1,0 +1,30 @@
+{
+  "parent": "simulated:applied_kinematics",
+  "criteria": {
+    "0": {
+      "trigger": "simulated:opposite_attract_builtin"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "color": "#FFDBA213",
+      "translate": "advancement.simulated.opposite_attract.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "simulated:redstone_magnet"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.simulated.opposite_attract"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

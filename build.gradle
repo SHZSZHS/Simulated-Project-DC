@@ -1,86 +1,94 @@
 plugins {
-    // https://projects.neoforged.net/neoforged/moddevgradle
-    id 'net.neoforged.moddev' version '2.0.140' apply false
+    id 'net.neoforged.moddev.legacyforge' version '2.0.107' apply false
 }
+
+group = project.findProperty('group') ?: 'dev.simulated_team.simulated'
+version = project.findProperty('mod_version') ?: '1.3.3'
 
 allprojects {
-    if (project == rootProject) {
-        version = '1.0.0'
-    }
-}
+    group = rootProject.group
+    version = rootProject.version
 
-def configureModSubprojects(String modName) {
-    configure(subprojects.findAll { it.path.startsWith(":${modName}:") }) {
-        def modProps = new Properties()
-        file("${rootProject.projectDir}/${modName}/gradle.properties").withInputStream { modProps.load(it) }
-
-        modProps.each { key, value ->
-            project.ext.set(key.toString(), value)
+    repositories {
+        // Artifacts that only exist on maven.neoforged.net (unreachable from this network),
+        // vendored into the repository so the build works offline. Currently:
+        //   net.neoforged:neoform-runtime:1.0.40  (ModDevGradle's Minecraft artifact generator)
+        maven {
+            name = 'LocalOfflineMaven'
+            url = uri(rootProject.file('libs/offline-maven'))
         }
 
-        version = project.mod_version
-        group = modProps.group
-        description = modProps.description
-    }
-}
-
-configureModSubprojects('simulated')
-configureModSubprojects('aeronautics')
-configureModSubprojects('offroad')
-
-subprojects {
-    repositories {
-        mavenLocal()
+        // Vanilla/Forge transitive dependencies such as Log4j and ModLauncher.
         mavenCentral()
 
+        // maven.neoforged.net is unreachable on this network (SNI-blocked / DNS-hijacked).
+        // BMCLAPI mirrors the NeoForged / Mojang metadata artifacts we need (mcp_config).
         maven {
-            url = "https://maven.ryanhcode.dev/releases"
-        }
-
-        maven {
-            url = "https://maven.ryanhcode.dev/snapshots"
-        }
-
-        maven {
-            url = "https://maven.ryanhcode.dev/private"
-
-            authentication {
-                basic(BasicAuthentication)
-            }
-
-            credentials {
-                username = System.getenv('local_maven_user') ?: project.findProperty('ryanhcodeMavenUser') ?: ''
-                password = System.getenv('local_maven_token') ?: project.findProperty('ryanhcodeMavenToken') ?: ''
-            }
-        }
-
-        maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
-        maven { url = "https://mvn.devos.one/snapshots" } // Registrate
-        maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" } // ForgeConfigAPIPort
-
-        maven { url = "https://maven.theillusivec4.top/" } // Curios API
-
-        maven {
-            name = 'Jared maven'
-            url =   'https://maven.blamejared.com/'
-        }
-
-        exclusiveContent {
-            forRepository {
-                maven {
-                    name = "Modrinth"
-                    url = "https://api.modrinth.com/maven"
-                }
-            }
-            filter {
-                includeGroup "maven.modrinth"
-            }
-        }
-
-        maven {
-            url = "https://maven.squiddev.cc"
+            name = 'NeoForgedMirror'
+            url = uri('https://bmclapi2.bangbang93.com/maven/')
             content {
-                includeGroup("cc.tweaked")
+                includeGroup('de.oceanlabs.mcp')
+                includeGroupByRegex('net\\.neoforged.*')
+            }
+        }
+
+        // Forge artifacts. Keep this ahead of Create's repository so Forge
+        // dependencies are never queried from maven.createmod.net.
+        maven {
+            name = 'Forge'
+            url = uri('https://maven.minecraftforge.net')
+            content {
+                includeGroup('net.minecraftforge')
+                includeGroup('cpw.mods')
+                includeGroup('net.minecraft')
+            }
+        }
+
+
+
+
+        // Veil.
+        maven {
+            name = 'BlameJared'
+            url = uri('https://maven.blamejared.com/')
+            content {
+                includeGroup('foundry.veil')
+            }
+        }
+
+        // All Create ecosystem core jars and Sable are supplied locally in /libs.
+        flatDir {
+            dirs rootProject.file('libs')
+        }
+
+        // Same local jars, published as a maven layout so ModDevGradle remaps them to named
+        // mappings instead of treating them as opaque flatDir files.
+        maven {
+            name = 'LocalLibsMaven'
+            url = uri(rootProject.file('libs/maven'))
+        }
+
+        maven {
+            name = 'RyanHCode'
+            url = uri('https://maven.ryanhcode.dev/releases')
+            content {
+                includeGroupByRegex('dev\\.ryanhcode.*')
+            }
+        }
+
+        maven {
+            name = 'RyanHCodeSnapshots'
+            url = uri('https://maven.ryanhcode.dev/snapshots')
+            content {
+                includeGroupByRegex('dev\\.ryanhcode.*')
+            }
+        }
+
+        maven {
+            name = 'SquidDev'
+            url = uri('https://maven.squiddev.cc')
+            content {
+                includeGroup('cc.tweaked')
             }
         }
     }

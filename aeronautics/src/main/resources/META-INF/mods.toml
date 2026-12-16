@@ -1,0 +1,51 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "All Rights Reserved"
+issueTrackerURL = "https://github.com/Simulated-Team/Simulated-Project/issues"
+
+[[mods]]
+modId = "aeronautics"
+version = "${version}"
+displayName = "Create Aeronautics"
+authors = "Simulated Team"
+description = '''Enables all manner of flying contraptions with hot air, propellers, and magic floating rocks. Typically included in an aeronautics-bundled JAR.'''
+
+logoFile = "aeronautics.png"
+
+[[dependencies.aeronautics]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.aeronautics]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.aeronautics]]
+modId = "create"
+mandatory = true
+versionRange = "[6.0.8,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.aeronautics]]
+modId = "simulated"
+mandatory = true
+versionRange = "[${version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.aeronautics]]
+modId = "sable"
+mandatory = true
+versionRange = "[2.0.5,3.0.0)"
+ordering = "NONE"
+side = "BOTH"
+
+
+

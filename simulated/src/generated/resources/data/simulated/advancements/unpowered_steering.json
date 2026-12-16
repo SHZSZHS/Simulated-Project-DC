@@ -1,0 +1,30 @@
+{
+  "parent": "simulated:get_a_grip",
+  "criteria": {
+    "0": {
+      "trigger": "simulated:unpowered_steering_builtin"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "color": "#FFDBA213",
+      "translate": "advancement.simulated.unpowered_steering.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "simulated:steering_wheel"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.simulated.unpowered_steering"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

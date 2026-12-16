@@ -1,0 +1,83 @@
+package dev.simulated_team.simulated.index.forge;
+
+import com.mojang.serialization.Codec;
+import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
+import dev.simulated_team.simulated.Simulated;
+import dev.simulated_team.simulated.data.forge.PortableEngineDyeingRecipe;
+import net.createmod.catnip.lang.Lang;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.crafting.*;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Supplier;
+
+public enum SimForgeRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
+
+    PORTABLE_ENGINE_DYEING(() -> new SimpleCraftingRecipeSerializer<PortableEngineDyeingRecipe>(
+            (id, category) -> new PortableEngineDyeingRecipe(category)), () -> RecipeType.CRAFTING, false);
+
+    public static final Codec<SimForgeRecipeTypes> CODEC = StringRepresentable.fromEnum(SimForgeRecipeTypes::values);
+    public final ResourceLocation id;
+    public final Supplier<RecipeSerializer<?>> serializerSupplier;
+    private final RegistryObject<RecipeSerializer<?>> serializerObject;
+    @Nullable
+    private final RegistryObject<RecipeType<?>> typeObject;
+    private final Supplier<RecipeType<?>> type;
+
+    SimForgeRecipeTypes(final Supplier<RecipeSerializer<?>> serializerSupplier, final Supplier<RecipeType<?>> typeSupplier, final boolean registerType) {
+        final String name = Lang.asId(this.name());
+        this.id = Simulated.path(name);
+        this.serializerSupplier = serializerSupplier;
+        this.serializerObject = Registers.SERIALIZER_REGISTER.register(name, serializerSupplier);
+
+        if (registerType) {
+            this.typeObject = Registers.TYPE_REGISTER.register(name, typeSupplier);
+            this.type = this.typeObject;
+        } else {
+            this.typeObject = null;
+            this.type = typeSupplier;
+        }
+    }
+
+    @ApiStatus.Internal
+    public static void register(final IEventBus modEventBus) {
+        Registers.SERIALIZER_REGISTER.register(modEventBus);
+        Registers.TYPE_REGISTER.register(modEventBus);
+    }
+
+    @Override
+    public ResourceLocation getId() {
+        return this.id;
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T extends RecipeSerializer<?>> T getSerializer() {
+        return (T) this.serializerObject.get();
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T extends RecipeType<?>> T getType() {
+        return (T) this.type.get();
+    }
+
+    @Override
+    public @NotNull String getSerializedName() {
+        return this.id.toString();
+    }
+
+    private static class Registers {
+        // TODO(1.20.1 port): Forge 1.20.1 的 DeferredRegister 需要 ResourceKey，不能用 BuiltInRegistries 的 Registry 对象
+        private static final DeferredRegister<RecipeSerializer<?>> SERIALIZER_REGISTER = DeferredRegister.create(Registries.RECIPE_SERIALIZER, Simulated.MOD_ID);
+        private static final DeferredRegister<RecipeType<?>> TYPE_REGISTER = DeferredRegister.create(Registries.RECIPE_TYPE, Simulated.MOD_ID);
+    }
+
+}

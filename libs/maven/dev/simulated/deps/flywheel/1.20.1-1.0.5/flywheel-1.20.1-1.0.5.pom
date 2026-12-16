@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>dev.simulated.deps</groupId>
+  <artifactId>flywheel</artifactId>
+  <version>1.20.1-1.0.5</version>
+  <packaging>jar</packaging>
+  <name>flywheel</name>
+  <description>Flywheel 1.0.5</description>
+</project>

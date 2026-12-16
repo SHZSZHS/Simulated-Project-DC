@@ -1,0 +1,40 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="Read attached LICENSE.md"
+[[mods]]
+modId="simulated"
+version="${version}"
+displayName="Create Simulated"
+authors="Simulated Team"
+description='''Expands Create with physics-based interactive contraptions. Typically included in an aeronautics-bundled JAR.'''
+# Forge 1.20.1 has no "[[mixins]]" entry in mods.toml (that arrived with NeoForge 1.20.2).
+# Mixin configs are registered through the jar manifest "MixinConfigs" attribute instead,
+# see the jar task in simulated/build.gradle.
+[[dependencies.simulated]]
+modId="forge"
+type="required"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.simulated]]
+modId="minecraft"
+type="required"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.simulated]]
+modId="create"
+type="required"
+mandatory=true
+versionRange="[6.0.8,6.1.0)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.simulated]]
+modId="sable"
+type="required"
+mandatory=true
+versionRange="[2.0.5,3.0.0)"
+ordering="NONE"
+side="BOTH"

@@ -1,0 +1,48 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "All Rights Reserved"
+issueTrackerURL = "https://github.com/Simulated-Team/Simulated-Project/issues"
+
+[[mods]]
+modId = "offroad"
+version = "${version}"
+displayName = "Create Offroad"
+authors = "Simulated Team"
+description = '''Adds components to build cars and land vehicles. Typically included in an aeronautics-bundled JAR.'''
+logoFile = "offroad.png"
+
+[[dependencies.offroad]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.offroad]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.offroad]]
+modId = "create"
+mandatory = true
+versionRange = "[6.0.8,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.offroad]]
+modId = "simulated"
+mandatory = true
+versionRange = "[0.0.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.offroad]]
+modId = "sable"
+mandatory = true
+versionRange = "[2.0.5,3.0.0)"
+ordering = "AFTER"
+side = "BOTH"
+
