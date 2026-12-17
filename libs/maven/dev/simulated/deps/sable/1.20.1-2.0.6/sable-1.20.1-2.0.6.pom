@@ -3,8 +3,8 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>dev.simulated.deps</groupId>
   <artifactId>sable</artifactId>
-  <version>1.20.1-2.0.5-port.1</version>
+  <version>1.20.1-2.0.6</version>
   <packaging>jar</packaging>
   <name>sable</name>
-  <description>Sable 2.0.5-port.1 Forge</description>
+  <description>Sable 2.0.6 Forge</description>
 </project>

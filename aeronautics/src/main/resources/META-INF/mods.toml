@@ -43,9 +43,8 @@ side = "BOTH"
 [[dependencies.aeronautics]]
 modId = "sable"
 mandatory = true
-versionRange = "[2.0.5,3.0.0)"
+versionRange = "[2.0.6,3.0.0)"
 ordering = "NONE"
 side = "BOTH"
-
 
 
