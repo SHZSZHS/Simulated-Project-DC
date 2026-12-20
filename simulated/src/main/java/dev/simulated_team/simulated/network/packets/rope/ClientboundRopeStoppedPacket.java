@@ -1,9 +1,7 @@
 package dev.simulated_team.simulated.network.packets.rope;
 
 import dev.simulated_team.simulated.Simulated;
-import dev.simulated_team.simulated.client.network.SimulatedClientNetworkHandler;
 import dev.simulated_team.simulated.network.codec.StreamCodec;
-import foundry.veil.api.network.handler.ClientPacketContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -32,7 +30,9 @@ public record ClientboundRopeStoppedPacket(BlockPos ownerPos) implements CustomP
         return TYPE;
     }
 
-    public void handle(final ClientPacketContext context) {
-        SimulatedClientNetworkHandler.handleRopeStopped(this);
+    public void handle() {
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            dev.simulated_team.simulated.client.network.SimClientPacketDispatcher.handleRopeStopped(this);
+        }
     }
 }

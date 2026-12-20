@@ -6,7 +6,6 @@ import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.blocks.physics_assembler.PhysicsAssemblerBlockEntity;
 import dev.simulated_team.simulated.index.SimSoundEvents;
 import dev.simulated_team.simulated.network.codec.StreamCodec;
-import foundry.veil.api.network.handler.ClientPacketContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -35,7 +34,7 @@ public record PhysicsAssemblerFailedPacket(BlockPos pos) implements CustomPacket
         return TYPE;
     }
 
-    public void handle(final ClientPacketContext context) {
+    public void handle() {
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             dev.simulated_team.simulated.client.network.SimClientPacketDispatcher.handleAssemblerFailed(this);
         }

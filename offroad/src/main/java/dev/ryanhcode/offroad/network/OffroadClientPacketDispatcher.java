@@ -1,8 +1,13 @@
 package dev.ryanhcode.offroad.network;
 
 import dev.ryanhcode.offroad.network.borehead_bearing.ClientboundMultiMiningSync;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.ryanhcode.offroad.handlers.client.MultiMiningClientHandler;
+import dev.ryanhcode.offroad.handlers.client.MultiMiningClientHandler.ClientBlockBreakingData;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+
+import java.util.Map;
 
 /**
  * Client-only packet handlers.
@@ -21,6 +26,14 @@ public final class OffroadClientPacketDispatcher {
             return;
         }
 
-        packet.handle(new PacketContext(minecraft.player, minecraft.level));
+        final Map<BlockPos, ClientBlockBreakingData> clientInData = new Object2ObjectOpenHashMap<>();
+        for (final Map.Entry<BlockPos, ClientboundMultiMiningSync.InboundBlockBreakingData> entry : packet.clientInData().entrySet()) {
+            final ClientBlockBreakingData clientData = new ClientBlockBreakingData();
+            clientData.invalid = entry.getValue().invalid();
+            clientData.destroyProgress = entry.getValue().destroyProgress();
+            clientInData.put(entry.getKey(), clientData);
+        }
+
+        MultiMiningClientHandler.handleInboundClientUpdate(minecraft.level, clientInData, packet.breakingID());
     }
 }

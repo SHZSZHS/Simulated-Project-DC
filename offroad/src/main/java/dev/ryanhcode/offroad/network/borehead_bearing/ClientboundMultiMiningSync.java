@@ -1,21 +1,20 @@
 package dev.ryanhcode.offroad.network.borehead_bearing;
 
 import dev.ryanhcode.offroad.Offroad;
-import dev.ryanhcode.offroad.handlers.client.MultiMiningClientHandler;
-import dev.ryanhcode.offroad.handlers.client.MultiMiningClientHandler.ClientBlockBreakingData;
 import dev.ryanhcode.offroad.handlers.server.MultiMiningServerManager.BlockBreakingData;
+import dev.ryanhcode.offroad.network.OffroadClientPacketDispatcher;
 import dev.simulated_team.simulated.network.codec.StreamCodec;
-import foundry.veil.api.network.handler.PacketContext;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Map;
 
 /**
- * A packet specialized for converting server side {@link dev.ryanhcode.offroad.handlers.server.MultiMiningServerManager.BlockBreakingData server block breaking data} into {@link ClientBlockBreakingData client block breaking data}
+ * A packet specialized for converting server side {@link dev.ryanhcode.offroad.handlers.server.MultiMiningServerManager.BlockBreakingData server block breaking data} into {@link InboundBlockBreakingData inbound block breaking data}
  */
 public final class ClientboundMultiMiningSync implements CustomPacketPayload {
 
@@ -37,9 +36,9 @@ public final class ClientboundMultiMiningSync implements CustomPacketPayload {
 
     public final Map<BlockPos, BlockBreakingData> inData;
 
-    private final Map<BlockPos, ClientBlockBreakingData> clientInData;
+    private final Map<BlockPos, InboundBlockBreakingData> clientInData;
 
-    private ClientboundMultiMiningSync(final Map<BlockPos, BlockBreakingData> inData, final Map<BlockPos, ClientBlockBreakingData> outData) {
+    private ClientboundMultiMiningSync(final Map<BlockPos, BlockBreakingData> inData, final Map<BlockPos, InboundBlockBreakingData> outData) {
         this.inData = inData;
         this.clientInData = outData;
     }
@@ -79,15 +78,10 @@ public final class ClientboundMultiMiningSync implements CustomPacketPayload {
         for (int i = 0; i < size; i++) {
             final BlockPos pos = buf.readBlockPos();
 
-            final ClientBlockBreakingData clientData = new ClientBlockBreakingData();
+            final boolean invalid = buf.readBoolean();
+            final float destroyProgress = invalid ? 0 : buf.readByte();
 
-            clientData.invalid = buf.readBoolean();
-
-            if (!clientData.invalid) {
-                clientData.destroyProgress = buf.readByte();
-            }
-
-            clientSidePacket.clientInData.put(pos, clientData);
+            clientSidePacket.clientInData.put(pos, new InboundBlockBreakingData(invalid, destroyProgress));
         }
 
         return clientSidePacket;
@@ -98,13 +92,26 @@ public final class ClientboundMultiMiningSync implements CustomPacketPayload {
         return TYPE;
     }
 
-    public void handle(final PacketContext context) {
-        if (context.player() == null || !context.level().isClientSide /*how?*/ || this.clientInData == null) {
+    public void handle() {
+        if (!FMLEnvironment.dist.isClient() || this.clientInData == null) {
             return;
         }
 
-        MultiMiningClientHandler.handleInboundClientUpdate(context.level(), this.clientInData, this.breakingID);
+        OffroadClientPacketDispatcher.handleMultiMining(this);
+    }
+
+    @ApiStatus.Internal
+    public Map<BlockPos, InboundBlockBreakingData> clientInData() {
+        return this.clientInData;
+    }
+
+    public int breakingID() {
+        return this.breakingID;
+    }
+
+    /**
+     * Client-neutral representation of one entry in the inbound mining update.
+     */
+    public record InboundBlockBreakingData(boolean invalid, float destroyProgress) {
     }
 }
-
-

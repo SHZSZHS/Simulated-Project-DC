@@ -20,6 +20,6 @@ public final class OffroadPacketManager {
 	public static void init() {
 		INSTANCE.registerClientbound(ClientboundMultiMiningSync.TYPE, ClientboundMultiMiningSync.class,
 				ClientboundMultiMiningSync.CODEC,
-				(packet, context) -> OffroadClientPacketDispatcher.handleMultiMining(packet));
+				ClientboundMultiMiningSync::handle);
 	}
 }

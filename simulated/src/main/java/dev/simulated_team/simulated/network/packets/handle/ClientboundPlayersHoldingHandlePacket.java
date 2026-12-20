@@ -1,9 +1,7 @@
 package dev.simulated_team.simulated.network.packets.handle;
 
 import dev.simulated_team.simulated.Simulated;
-import dev.simulated_team.simulated.content.blocks.handle.PlayerHoldingHandleRenderer;
 import dev.simulated_team.simulated.network.codec.StreamCodec;
-import foundry.veil.api.network.handler.ClientPacketContext;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
@@ -45,7 +43,9 @@ public record ClientboundPlayersHoldingHandlePacket(Collection<UUID> uuids) impl
         return TYPE;
     }
 
-    public void handle(final ClientPacketContext context) {
-        PlayerHoldingHandleRenderer.updatePlayerList(this.uuids);
+    public void handle() {
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            dev.simulated_team.simulated.client.network.SimClientPacketDispatcher.handlePlayersHoldingHandle(this);
+        }
     }
 }

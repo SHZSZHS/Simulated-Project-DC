@@ -3,7 +3,6 @@ package dev.simulated_team.simulated.network.packets.contraption_diagram;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.entities.diagram.DiagramConfig;
 import dev.simulated_team.simulated.network.codec.StreamCodec;
-import foundry.veil.api.network.handler.ClientPacketContext;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
@@ -29,7 +28,7 @@ public record DiagramOpenPacket(int entityID, DiagramConfig config) implements C
         return TYPE;
     }
 
-    public void handle(final ClientPacketContext context) {
+    public void handle() {
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             dev.simulated_team.simulated.client.network.SimClientPacketDispatcher.handleDiagramOpen(this);
         }

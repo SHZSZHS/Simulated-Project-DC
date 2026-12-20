@@ -1,9 +1,7 @@
 package dev.simulated_team.simulated.network.packets.physics_staff;
 
 import dev.simulated_team.simulated.Simulated;
-import dev.simulated_team.simulated.SimulatedClient;
 import dev.simulated_team.simulated.network.codec.StreamCodec;
-import foundry.veil.api.network.handler.ClientPacketContext;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -60,9 +58,11 @@ public class PhysicsStaffLocksPacket implements CustomPacketPayload {
         return TYPE;
     }
 
-    public void handle(final ClientPacketContext context) {
-        SimulatedClient.PHYSICS_STAFF_CLIENT_HANDLER.setLocks(
-                this.dimension, this.locks
-        );
+    public void handle() {
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            dev.simulated_team.simulated.client.network.SimClientPacketDispatcher.handlePhysicsStaffLocks(
+                    this.dimension, this.locks
+            );
+        }
     }
 }

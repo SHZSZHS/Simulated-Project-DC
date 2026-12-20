@@ -5,7 +5,6 @@ import dev.ryanhcode.sable.api.physics.force.QueuedForceGroup;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.network.codec.StreamCodec;
 import dev.simulated_team.simulated.util.SimCodecUtil;
-import foundry.veil.api.network.handler.ClientPacketContext;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
@@ -63,7 +62,7 @@ public record DiagramDataPacket(Map<ForceGroup, List<QueuedForceGroup.PointForce
         return TYPE;
     }
 
-    public void handle(final ClientPacketContext context) {
+    public void handle() {
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             dev.simulated_team.simulated.client.network.SimClientPacketDispatcher.handleDiagramData(this);
         }

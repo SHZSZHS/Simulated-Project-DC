@@ -3,6 +3,7 @@ package dev.simulated_team.simulated.client.network;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.SimulatedClient;
+import dev.simulated_team.simulated.content.blocks.handle.PlayerHoldingHandleRenderer;
 import dev.simulated_team.simulated.content.end_sea.EndSeaPhysicsData;
 import dev.simulated_team.simulated.content.entities.diagram.DiagramEntity;
 import dev.simulated_team.simulated.content.entities.diagram.screen.DiagramScreen;
@@ -17,8 +18,14 @@ import dev.simulated_team.simulated.network.packets.physics_staff.PhysicsStaffBe
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.createmod.catnip.data.Pair;
+import org.joml.Vector3d;
+
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Client-only bodies for server-to-client packets.
@@ -31,6 +38,18 @@ import net.minecraft.world.level.Level;
 public final class SimClientPacketDispatcher {
 
     private SimClientPacketDispatcher() {
+    }
+
+    public static void handlePlayersHoldingHandle(final dev.simulated_team.simulated.network.packets.handle.ClientboundPlayersHoldingHandlePacket packet) {
+        PlayerHoldingHandleRenderer.updatePlayerList(packet.uuids());
+    }
+
+    public static void handleRopeData(final dev.simulated_team.simulated.network.packets.rope.ClientboundRopeDataPacket packet) {
+        SimulatedClientNetworkHandler.handleRopeData(packet);
+    }
+
+    public static void handleRopeStopped(final dev.simulated_team.simulated.network.packets.rope.ClientboundRopeStoppedPacket packet) {
+        SimulatedClientNetworkHandler.handleRopeStopped(packet);
     }
 
     public static void handleDiagramData(final DiagramDataPacket packet) {
@@ -78,6 +97,15 @@ public final class SimClientPacketDispatcher {
                 Sable.HELPER.projectOutOfSubLevel(level, JOMLConversion.toMojang(packet.start())),
                 JOMLConversion.toMojang(packet.end())
         );
+    }
+
+    public static void handlePhysicsStaffDragSessions(final ResourceKey<Level> dimension,
+                                                       final List<Pair<UUID, Vector3d>> sessions) {
+        SimulatedClient.PHYSICS_STAFF_CLIENT_HANDLER.setServerDragSessions(dimension, sessions);
+    }
+
+    public static void handlePhysicsStaffLocks(final ResourceKey<Level> dimension, final List<UUID> locks) {
+        SimulatedClient.PHYSICS_STAFF_CLIENT_HANDLER.setLocks(dimension, locks);
     }
 
     public static void handlePlungerShoot(final PlungerLauncherShootPacket packet) {

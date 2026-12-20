@@ -3,7 +3,6 @@ package dev.simulated_team.simulated.network.packets.honey_glue;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.entities.honey_glue.HoneyGlueEntity;
 import dev.simulated_team.simulated.network.codec.StreamCodec;
-import foundry.veil.api.network.handler.ClientPacketContext;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
@@ -56,11 +55,13 @@ public record HoneyGlueSyncBoundsPacket(AABB bounds, int honeyGlueId, UUID uuid)
         return TYPE;
     }
 
-    public void handle(final ClientPacketContext context) {
-        this.handle(context.level(), context.player());
+    public void handle() {
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            dev.simulated_team.simulated.client.network.SimClientPacketDispatcher.handleHoneyGlueSync(this);
+        }
     }
 
-    // Legacy entry point still used by SimClientPacketDispatcher (outside this refactor's file list).
+    // Runs on the client after the no-argument handler has checked the physical side.
     public void handle(final Level level, final Player player) {
         // don't care about updates that came from us changing the glue
         if (this.uuid != null && this.uuid.equals(player.getUUID()))

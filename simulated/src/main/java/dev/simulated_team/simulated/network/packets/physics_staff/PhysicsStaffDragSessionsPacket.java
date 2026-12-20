@@ -1,9 +1,7 @@
 package dev.simulated_team.simulated.network.packets.physics_staff;
 
 import dev.simulated_team.simulated.Simulated;
-import dev.simulated_team.simulated.SimulatedClient;
 import dev.simulated_team.simulated.network.codec.StreamCodec;
-import foundry.veil.api.network.handler.ClientPacketContext;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -67,9 +65,11 @@ public record PhysicsStaffDragSessionsPacket(
         return TYPE;
     }
 
-    public void handle(final ClientPacketContext context) {
-        SimulatedClient.PHYSICS_STAFF_CLIENT_HANDLER.setServerDragSessions(
-                this.dimension(), this.sessions()
-        );
+    public void handle() {
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            dev.simulated_team.simulated.client.network.SimClientPacketDispatcher.handlePhysicsStaffDragSessions(
+                    this.dimension(), this.sessions()
+            );
+        }
     }
 }

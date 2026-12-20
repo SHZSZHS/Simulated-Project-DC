@@ -2,7 +2,6 @@ package dev.simulated_team.simulated.network.packets.lodestone_compass;
 
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.network.codec.StreamCodec;
-import foundry.veil.api.network.handler.ClientPacketContext;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import org.joml.Vector3d;
@@ -47,7 +46,7 @@ public record UpdateClientLodestonePositionPacket(UUID id, Vector3d sentPosition
         return TYPE;
     }
 
-    public void handle(final ClientPacketContext context) {
+    public void handle() {
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             dev.simulated_team.simulated.client.network.SimClientPacketDispatcher.handleLodestonePosition(this);
         }

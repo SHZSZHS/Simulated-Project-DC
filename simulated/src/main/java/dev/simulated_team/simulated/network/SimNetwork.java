@@ -2,7 +2,6 @@ package dev.simulated_team.simulated.network;
 
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.network.codec.StreamCodec;
-import foundry.veil.api.network.handler.ClientPacketContext;
 import foundry.veil.api.network.handler.ServerPacketContext;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -27,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
  * Forge 47 transport for the payload contracts retained from the 1.21 source.
@@ -73,24 +73,33 @@ public final class SimNetwork {
             final Class<P> packetClass,
             final StreamCodec<? super FriendlyByteBuf, P> codec,
             final BiConsumer<P, ServerPacketContext> handler) {
-        this.register(type, packetClass, codec, handler, NetworkDirection.PLAY_TO_SERVER, true);
+        this.register(type, packetClass, codec, (packet, context) -> {
+            final ServerPlayer sender = context.getSender();
+            if (sender == null) {
+                throw new IllegalStateException("Serverbound packet without a sender: " + type.id());
+            }
+            handler.accept(packet, new ServerPacketContext(sender, sender.serverLevel()));
+        }, NetworkDirection.PLAY_TO_SERVER);
     }
 
     public <P extends CustomPacketPayload> void registerClientbound(
             final CustomPacketPayload.Type<P> type,
             final Class<P> packetClass,
             final StreamCodec<? super FriendlyByteBuf, P> codec,
-            final BiConsumer<P, ClientPacketContext> handler) {
-        this.register(type, packetClass, codec, handler, NetworkDirection.PLAY_TO_CLIENT, false);
+            final Consumer<P> handler) {
+        // Clientbound handlers must stay free of client-only types: Forge verifies the packet
+        // class on a dedicated server as soon as it is registered. The handler itself is
+        // responsible for checking FMLEnvironment.dist.isClient() before touching client code.
+        this.register(type, packetClass, codec, (packet, context) -> handler.accept(packet),
+                NetworkDirection.PLAY_TO_CLIENT);
     }
 
-    private <P extends CustomPacketPayload, C> void register(
+    private <P extends CustomPacketPayload> void register(
             final CustomPacketPayload.Type<P> type,
             final Class<P> packetClass,
             final StreamCodec<? super FriendlyByteBuf, P> codec,
-            final BiConsumer<P, C> handler,
-            final NetworkDirection direction,
-            final boolean serverbound) {
+            final BiConsumer<P, NetworkEvent.Context> handler,
+            final NetworkDirection direction) {
         final SimNetwork previous = CHANNELS_BY_TYPE.putIfAbsent(type, this);
         if (previous != null) {
             throw new IllegalStateException("Duplicate packet registration: " + type.id());
@@ -102,21 +111,7 @@ public final class SimNetwork {
                 codec::decode,
                 (packet, contextSupplier) -> {
                     final NetworkEvent.Context context = contextSupplier.get();
-                    context.enqueueWork(() -> {
-                        if (serverbound) {
-                            final ServerPlayer sender = context.getSender();
-                            if (sender == null) {
-                                throw new IllegalStateException("Serverbound packet without a sender: " + type.id());
-                            }
-                            @SuppressWarnings("unchecked")
-                            final BiConsumer<P, ServerPacketContext> serverHandler = (BiConsumer<P, ServerPacketContext>) handler;
-                            serverHandler.accept(packet, new ServerPacketContext(sender, sender.serverLevel()));
-                        } else {
-                            @SuppressWarnings("unchecked")
-                            final BiConsumer<P, ClientPacketContext> clientHandler = (BiConsumer<P, ClientPacketContext>) handler;
-                            clientHandler.accept(packet, dev.simulated_team.simulated.client.network.ClientPacketContextFactory.create());
-                        }
-                    });
+                    context.enqueueWork(() -> handler.accept(packet, context));
                     context.setPacketHandled(true);
                 },
                 Optional.of(direction));
