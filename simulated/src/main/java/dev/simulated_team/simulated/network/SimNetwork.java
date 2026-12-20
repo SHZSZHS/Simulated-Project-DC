@@ -111,7 +111,14 @@ public final class SimNetwork {
                 codec::decode,
                 (packet, contextSupplier) -> {
                     final NetworkEvent.Context context = contextSupplier.get();
-                    context.enqueueWork(() -> handler.accept(packet, context));
+                    context.enqueueWork(() -> {
+                        try {
+                            handler.accept(packet, context);
+                        } catch (final Throwable throwable) {
+                            Simulated.LOGGER.error("Error handling packet {}", type.id(), throwable);
+                            throw throwable;
+                        }
+                    });
                     context.setPacketHandled(true);
                 },
                 Optional.of(direction));
