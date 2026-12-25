@@ -7,6 +7,64 @@ This port not affiliated with or endorsed by the upstream team.
 
 This port has only been partially tested in [DeceasedCraft](https://www.curseforge.com/minecraft/modpacks/deceasedcraft) under 1.20.1 Forge 47.4.10; other modpacks are untested. The game may crash at any time or corrupt saved worlds, so use it with caution and back up your worlds.
 
+## Original assets (player-provided)
+
+The upstream textures, models, sounds, and language files are All Rights Reserved and are
+**not bundled with this port**. Supply them from the official Create Aeronautics 1.21.1 JAR:
+
+1. Download the official JAR from
+   [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-aeronautics).
+2. Put that JAR (or an official resource-pack ZIP) into the instance's `resourcepacks/`
+   folder, **not** `mods/`.
+3. Restart the game. On a client the port scans archives in `resourcepacks/`, extracts only
+   their `assets/aeronautics/`, `assets/simulated/`, and `assets/offroad/` entries into
+   `<game directory>/.cache/aeronautics/pack`, and mounts them as the top, always-on built-in
+   resource pack `simulated:official_assets`.
+
+No files are downloaded by the mod, and no code from the supplied archive is loaded. The
+source archive is only read; keep it in `resourcepacks/`. Nested JARs under
+`META-INF/jars/` and `META-INF/jarjar/` are checked for the same assets.
+
+The official 1.21.1 models identify their OBJ loader as `neoforge:obj`. Only in the
+extracted cache, the port rewrites that loader id to the equivalent 1.20.1 Forge id
+`forge:obj`, which lets the steering wheel, mecanum/plunger wheels, and offroad tires load.
+
+If the assets are still missing when the title screen appears, the client shows a notice
+with shortcuts to the official page and the `resourcepacks/` folder. The pack is registered
+during client startup, so restart after adding or replacing the archive. Its cache is keyed
+by archive path, size, and modification time; delete `<game directory>/.cache/aeronautics` to force
+a clean rebuild. Data files, recipes, and registries remain in the mod as usual; only
+client resources are player-provided.
+
+The only asset files added by this port are the notice screen's own English and Simplified
+Chinese UI strings in `assets/aeronautics_reforged/lang/`. They contain no upstream assets and
+are deliberately outside the namespaces scanned for the official archive. When Minecraft is set
+to Simplified Chinese, the notice screen is displayed in Chinese; other languages use English.
+
+## Bundled build (single mod JAR)
+
+The `bundle` subproject packages the three production mod JARs and their Forge Jar-in-Jar
+metadata into one distributable JAR. It embeds the JARs unchanged (their manifests, mixins,
+access transformers and resources stay intact). Do not install the three individual mod JARs
+alongside the bundle; that would register duplicate mod IDs.
+
+The outer JAR is a metadata-only `lowcodefml` mod, because Forge 1.20.1 otherwise requires an
+`@Mod` class for a `javafml` container. Its `META-INF/mods.toml` declares only the wrapper,
+while `META-INF/jarjar/metadata.json` tells Forge's Jar-in-Jar loader which three nested JARs
+to add as normal mods. A root `pack.mcmeta` is also included: Forge scans every mod JAR as a
+resource pack, and without this file it shows a "valid ResourcePackInfo" loading warning.
+
+Build it with Gradle:
+
+```text
+./gradlew :bundle:jar
+```
+
+The result is `bundle/build/libs/create-aeronautics-bundled-forge-1.20.1-1.3.3.jar`. Install
+that single JAR in `mods/` instead of the three individual mod JARs. Other dependencies
+(Create, Sable, Veil, Flywheel and so on) remain separate, and the player-provided official
+assets still belong in `resourcepacks/` as described above.
+
 Requirements: 
 
 - Minecraft 1.20.1

@@ -1,0 +1,40 @@
+{
+  "jars": [
+    {
+      "identifier": {
+        "group": "dev.simulated_team.simulated",
+        "artifact": "aeronautics-forge-1.20.1"
+      },
+      "version": {
+        "range": "[${version},)",
+        "artifactVersion": "${version}"
+      },
+      "path": "META-INF/jarjar/create-aeronautics-forge-1.20.1-${version}.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "dev.simulated_team.simulated",
+        "artifact": "offroad-forge-1.20.1"
+      },
+      "version": {
+        "range": "[${version},)",
+        "artifactVersion": "${version}"
+      },
+      "path": "META-INF/jarjar/create-offroad-forge-1.20.1-${version}.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "dev.simulated_team.simulated",
+        "artifact": "simulated-forge-1.20.1"
+      },
+      "version": {
+        "range": "[${version},)",
+        "artifactVersion": "${version}"
+      },
+      "path": "META-INF/jarjar/create-simulated-forge-1.20.1-${version}.jar",
+      "isObfuscated": false
+    }
+  ]
+}

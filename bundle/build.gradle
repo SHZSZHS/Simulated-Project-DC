@@ -1,0 +1,54 @@
+plugins {
+    id 'java'
+}
+
+base {
+    archivesName = 'create-aeronautics-bundled-forge-1.20.1'
+}
+
+evaluationDependsOn(':aeronautics')
+evaluationDependsOn(':offroad')
+evaluationDependsOn(':simulated')
+
+def mcVersion = project.findProperty('minecraft_version') ?: '1.20.1'
+def nestedJars = [
+        project(':aeronautics').tasks.named('reobfJar', Jar).flatMap { it.archiveFile },
+        project(':offroad').tasks.named('reobfJar', Jar).flatMap { it.archiveFile },
+        project(':simulated').tasks.named('reobfJar', Jar).flatMap { it.archiveFile }
+]
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['META-INF/mods.toml', 'META-INF/jarjar/metadata.json']) {
+        expand version: project.version
+    }
+}
+
+jar {
+    // Production module JARs are written in place by reobfJar. Depend on the
+    // remapping tasks so we never embed the pre-remap jars.
+    dependsOn ':aeronautics:reobfJar', ':offroad:reobfJar', ':simulated:reobfJar'
+
+    // The bundle only carries metadata and the three complete production JARs.
+    // Each nested JAR keeps its own manifest (including MixinConfigs), access
+    // transformers and resources.
+    into('META-INF/jarjar') {
+        from nestedJars
+    }
+    from(rootProject.file('LICENSE.md'))
+    from(rootProject.file('aeronautics/src/main/resources/aeronautics.png')) {
+        rename { 'aeronautics_bundled.png' }
+    }
+
+    manifest {
+        attributes([
+                'Specification-Title': 'Create Aeronautics',
+                'Specification-Vendor': 'Simulated Team',
+                'Specification-Version': project.version,
+                'Implementation-Title': 'aeronautics-bundled-forge-1.20.1',
+                'Implementation-Version': project.version,
+                'Implementation-Vendor': 'Simulated Team',
+                'Built-On-Minecraft': mcVersion
+        ])
+    }
+}

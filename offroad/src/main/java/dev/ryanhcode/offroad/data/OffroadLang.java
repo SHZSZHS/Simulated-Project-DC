@@ -101,6 +101,11 @@ public class OffroadLang {
 
     private static Map<String, String> getLangMap(final String lang) {
         final String filepath = "datagen/lang/%s.json".formatted(lang);
+        // The original translation source is not redistributed. Keep datagen usable without it;
+        // only the entries that used to be loaded from this file are skipped.
+        if (OffroadLang.class.getClassLoader().getResource(filepath) == null) {
+            return Map.of();
+        }
         final JsonObject langObject = FilesHelper.loadJsonResource(filepath).getAsJsonObject();
 
         final Map<String, String> langMap = new HashMap<>();

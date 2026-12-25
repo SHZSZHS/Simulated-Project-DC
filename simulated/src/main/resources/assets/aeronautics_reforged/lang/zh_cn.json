@@ -1,0 +1,11 @@
+{
+  "aeronautics_reforged.aero_assets.title": "Create Aeronautics：原始资源文件",
+  "aeronautics_reforged.aero_assets.subtitle": "Create Aeronautics 非官方移植版",
+  "aeronautics_reforged.aero_assets.notice.license": "为遵守原项目的 All Rights Reserved 许可，本移植版不包含任何原始纹理、模型、声音或语言文件。",
+  "aeronautics_reforged.aero_assets.notice.setup": "请将官方 Create Aeronautics 的 JAR（或 ZIP）放进 resourcepacks 文件夹，而不是 mods 文件夹，然后重启游戏。",
+  "aeronautics_reforged.aero_assets.notice.mount": "本移植版会自动从该本地归档挂载 assets/aeronautics、assets/simulated 和 assets/offroad。不会下载任何内容。",
+  "aeronautics_reforged.aero_assets.notice.trouble": "如果重启后仍看到此提示，请查看游戏日志了解详情。",
+  "aeronautics_reforged.aero_assets.button.official_page": "打开官方模组页面",
+  "aeronautics_reforged.aero_assets.button.open_resourcepacks": "打开 resourcepacks 文件夹",
+  "aeronautics_reforged.aero_assets.button.continue": "继续"
+}

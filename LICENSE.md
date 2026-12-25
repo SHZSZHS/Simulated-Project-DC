@@ -1,5 +1,10 @@
 # License Overview
 
+> **Unofficial Forge port note:** This port does not contain the original `assets/`
+> directories or their language sources listed below. Those assets remain All Rights Reserved
+> and must be supplied by the player from the official release, as described in the README.
+> The MIT License below covers the port's own code and documentation.
+
 ## Assets License (All Rights Reserved)
 
 All Rights Reserved

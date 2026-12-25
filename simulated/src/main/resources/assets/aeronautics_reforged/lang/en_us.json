@@ -1,0 +1,11 @@
+{
+  "aeronautics_reforged.aero_assets.title": "Create Aeronautics: Original Assets",
+  "aeronautics_reforged.aero_assets.subtitle": "Create Aeronautics Reforged",
+  "aeronautics_reforged.aero_assets.notice.license": "To respect the original All Rights Reserved license, no original textures, models, sounds or language files are bundled with this port.",
+  "aeronautics_reforged.aero_assets.notice.setup": "Place the official Create Aeronautics JAR (or ZIP) in your resourcepacks folder, not in mods, then restart the game.",
+  "aeronautics_reforged.aero_assets.notice.mount": "The port mounts assets/aeronautics, assets/simulated and assets/offroad from that local archive automatically. Nothing is downloaded.",
+  "aeronautics_reforged.aero_assets.notice.trouble": "If this notice remains after a restart, check the game log for details.",
+  "aeronautics_reforged.aero_assets.button.official_page": "Open official mod page",
+  "aeronautics_reforged.aero_assets.button.open_resourcepacks": "Open resourcepacks folder",
+  "aeronautics_reforged.aero_assets.button.continue": "Continue"
+}
