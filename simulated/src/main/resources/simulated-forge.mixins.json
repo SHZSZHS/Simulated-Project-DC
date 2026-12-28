@@ -18,6 +18,7 @@
     "sable_fixes.SableSingleDispatcherDiagnosticsMixin",
     "sable_fixes.DcsharpHangerPickFixMixin",
     "veil_fixes.VeilEarlyFrameGuardMixin",
+    "veil_fixes.VeilMutablePacksMixin",
     "veil_fixes.VeilImGuiFrameGuardMixin",
     "veil_fixes.VeilImGuiInputGuardMixin",
     "veil_fixes.VeilFrameHoldMixin",
