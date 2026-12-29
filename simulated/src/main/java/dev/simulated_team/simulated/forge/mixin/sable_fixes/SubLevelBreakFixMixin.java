@@ -4,19 +4,12 @@ import dev.ryanhcode.sable.Sable;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.util.SimReachHelper;
 import net.minecraft.core.BlockPos;
-import dev.simulated_team.simulated.util.SimReachHelper;
 import net.minecraft.core.Direction;
-import dev.simulated_team.simulated.util.SimReachHelper;
 import net.minecraft.network.protocol.game.ClientboundBlockChangedAckPacket;
-import dev.simulated_team.simulated.util.SimReachHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import dev.simulated_team.simulated.util.SimReachHelper;
 import net.minecraft.server.level.ServerPlayer;
-import dev.simulated_team.simulated.util.SimReachHelper;
 import net.minecraft.server.level.ServerPlayerGameMode;
-import dev.simulated_team.simulated.util.SimReachHelper;
 import net.minecraft.world.level.Level;
-import dev.simulated_team.simulated.util.SimReachHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -93,6 +86,14 @@ public class SubLevelBreakFixMixin {
         if (state.isAir()) {
             this.simulated$breakStart.removeLong(pos);
             ci.cancel();
+            return;
+        }
+
+        // Instant mining has no STOP packet. Leave START to Forge so it runs the
+        // left-click / break hooks, tool logic and normal server acknowledgement.
+        if (action == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK
+                && !this.player.isCreative() && state.getDestroyProgress(this.player, level, pos) >= 1.0F) {
+            this.simulated$breakStart.removeLong(pos);
             return;
         }
 
