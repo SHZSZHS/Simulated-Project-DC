@@ -54,11 +54,31 @@ while `META-INF/jarjar/metadata.json` tells Forge's Jar-in-Jar loader which thre
 to add as normal mods. A root `pack.mcmeta` is also included: Forge scans every mod JAR as a
 resource pack, and without this file it shows a "valid ResourcePackInfo" loading warning.
 
-Build it with Gradle:
+Extract the complete GitHub source ZIP or clone the repository.
+Use JDK 17 for the mod. NeoFormRuntime also needs a JDK 21 toolchain.
+Gradle can provision it via Foojay. If that service is unavailable, install
+both JDKs locally and point `JAVA_HOME` at JDK 17.
+Run the following command from the project root in Windows PowerShell.
+
+```powershell
+.\build.cmd
+```
+
+This runs `:bundle:jar` with the Gradle 9.4.1 wrapper. The Windows script
+tries regional mirrors before the official Gradle distribution. Every source
+uses the same pinned SHA-256. Gradle build errors are returned directly.
+
+The standard wrapper also works with `.\gradlew.bat :bundle:jar` on Windows
+or the following command on Linux and macOS.
 
 ```text
 ./gradlew :bundle:jar
 ```
+
+Keep [libs](libs/README.md) intact. A separate Sable checkout, a custom Gradle
+init script and a pre-existing cache are unnecessary. The first build still
+requires internet access for Gradle, plugins, Minecraft, Forge and other Maven
+artifacts. Set `GRADLE_USER_HOME` before building to choose a cache directory.
 
 The result is `bundle/build/libs/create-aeronautics-bundled-forge-1.20.1-1.3.3.jar`. Install
 that single JAR in `mods/` instead of the three individual mod JARs. Other dependencies

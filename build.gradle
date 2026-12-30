@@ -5,32 +5,105 @@ plugins {
 group = project.findProperty('group') ?: 'dev.simulated_team.simulated'
 version = project.findProperty('mod_version') ?: '1.3.3'
 
+subprojects {
+    pluginManager.withPlugin('net.neoforged.moddev.legacyforge') {
+        // Supply the ZIP and classified tools via Gradle so NeoFormRuntime
+        // doesn't fall back to its own hard-coded NeoForged download URLs.
+        def tools = configurations.create('portBuildTools') {
+            canBeConsumed = false
+            transitive = false
+        }
+        def oldInstaller = configurations.create('portOldInstaller') {
+            canBeConsumed = false
+            transitive = false
+        }
+        dependencies {
+            add(tools.name, 'de.oceanlabs.mcp:mcp_config:1.20.1-20230612.114412@zip')
+            add(tools.name, 'net.minecraftforge:installertools:1.3.2:fatjar@jar')
+            add(tools.name, 'net.minecraftforge:mergetool:1.1.7:api@jar')
+            add(tools.name, 'net.minecraftforge:ForgeAutoRenamingTool:1.0.2:all@jar')
+            add(tools.name, 'net.minecraftforge:forgeflower:2.0.629.0@jar')
+            add(tools.name, 'org.jetbrains:annotations:24.0.1@jar')
+            add(oldInstaller.name, 'net.minecraftforge:installertools:1.2.0:fatjar@jar')
+        }
+        afterEvaluate {
+            tasks.named('createMinecraftArtifacts') {
+                addArtifactsToManifest(tools)
+                addArtifactsToManifest(oldInstaller)
+            }
+        }
+    }
+}
+
 allprojects {
     group = rootProject.group
     version = rootProject.version
 
-    repositories {
-        // Artifacts that only exist on maven.neoforged.net (unreachable from this network),
-        // vendored into the repository so the build works offline. Currently:
-        //   net.neoforged:neoform-runtime:1.0.40  (ModDevGradle's Minecraft artifact generator)
-        maven {
-            name = 'LocalOfflineMaven'
-            url = uri(rootProject.file('libs/offline-maven'))
-        }
-
-        // Vanilla/Forge transitive dependencies such as Log4j and ModLauncher.
-        mavenCentral()
-
-        // maven.neoforged.net is unreachable on this network (SNI-blocked / DNS-hijacked).
-        // BMCLAPI mirrors the NeoForged / Mojang metadata artifacts we need (mcp_config).
-        maven {
-            name = 'NeoForgedMirror'
-            url = uri('https://bmclapi2.bangbang93.com/maven/')
-            content {
-                includeGroup('de.oceanlabs.mcp')
-                includeGroupByRegex('net\\.neoforged.*')
+    // EventBus requests 10.0.+. Use Forge 47.4.0's own version without
+    // downloading Maven version listings from each repository.
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            def dep = details.requested
+            if (dep.group == 'cpw.mods' && dep.name == 'modlauncher' && dep.version == '10.0.+') {
+                details.useVersion '10.0.9'
             }
         }
+    }
+
+    // ModDevGradle creates a dedicated Mojang metadata repository. Route
+    // it to the version already included in libs/offline-maven.
+    repositories.withType(MavenArtifactRepository).configureEach { repo ->
+        if (repo.url?.host == 'maven.neoforged.net' && repo.url.path.startsWith('/mojang-meta')) {
+            repo.url = uri(rootProject.file('libs/offline-maven'))
+        } else if (repo.url?.host == 'maven.neoforged.net' && repo.url.path.startsWith('/releases')) {
+            repo.url = uri('https://maven.minecraftforge.net/')
+        }
+    }
+
+    repositories {
+        // ModDev also registers remote repositories. Resolve every variant of
+        // these pinned modules (including classified JARs) from the local layouts.
+        exclusiveContent {
+            forRepositories(
+                maven {
+                    name = 'LocalOfflineMaven'
+                    url = uri(rootProject.file('libs/offline-maven'))
+                },
+                maven {
+                    name = 'LocalLibsMaven'
+                    url = uri(rootProject.file('libs/maven'))
+                }
+            )
+            filter {
+                includeModule 'cpw.mods', 'bootstraplauncher'
+                includeModule 'cpw.mods', 'modlauncher'
+                includeModule 'net.minecraftforge', 'srgutils'
+                includeModule 'net.minecraftforge', 'fmlcore'
+                includeModule 'net.minecraftforge', 'fmlloader'
+                includeModule 'net.minecraftforge', 'fmlearlydisplay'
+                includeModule 'net.minecraftforge', 'javafmllanguage'
+                includeModule 'net.minecraftforge', 'lowcodelanguage'
+                includeModule 'net.minecraftforge', 'mclanguage'
+                includeModule 'net.minecraftforge', 'JarJarFileSystems'
+                includeModule 'net.minecraftforge', 'JarJarMetadata'
+                includeModule 'net.minecraftforge', 'JarJarSelector'
+                includeModule 'net.minecraftforge', 'mergetool'
+                includeModule 'net.minecraftforge', 'installertools'
+                includeModule 'net.minecraftforge', 'ForgeAutoRenamingTool'
+                includeModule 'net.minecraftforge', 'forgeflower'
+                includeModule 'de.oceanlabs.mcp', 'mcp_config'
+                includeModule 'io.codechicken', 'DiffPatch'
+                includeModule 'net.neoforged.jst', 'jst-cli-bundle'
+                includeModule 'net.neoforged', 'neoform-runtime'
+                includeModule 'net.neoforged', 'DevLaunch'
+                includeModule 'net.neoforged', 'minecraft-dependencies'
+                includeVersion 'org.jetbrains', 'annotations', '24.0.1'
+                includeVersion 'org.spongepowered', 'mixin', '0.8.5'
+                includeGroup 'dev.simulated.deps'
+            }
+        }
+        // Vanilla/Forge transitive dependencies such as Log4j and ModLauncher.
+        mavenCentral()
 
         // Forge artifacts. Keep this ahead of Create's repository so Forge
         // dependencies are never queried from maven.createmod.net.
@@ -44,9 +117,6 @@ allprojects {
             }
         }
 
-
-
-
         // Veil.
         maven {
             name = 'BlameJared'
@@ -59,13 +129,6 @@ allprojects {
         // All Create ecosystem core jars and Sable are supplied locally in /libs.
         flatDir {
             dirs rootProject.file('libs')
-        }
-
-        // Same local jars, published as a maven layout so ModDevGradle remaps them to named
-        // mappings instead of treating them as opaque flatDir files.
-        maven {
-            name = 'LocalLibsMaven'
-            url = uri(rootProject.file('libs/maven'))
         }
 
         maven {
